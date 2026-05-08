@@ -5,11 +5,17 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "tasks")
 data class TaskEntity(
+
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
+
     val title: String,
-    val description: String,
-    val dueDate: String,
-    val priority: String, // Alta, Media, Baja
-    val status: String // Pendiente, En progreso, Completada
+
+    val desc: String,
+
+    val dateMillis: Long,
+
+    val priority: String,
+
+    val status: String = "Pendiente" // Pendiente, En progreso, Completada
 )

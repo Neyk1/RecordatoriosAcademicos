@@ -6,18 +6,24 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface TaskDao {
 
-    @Query("SELECT * FROM tasks")
+    @Query("SELECT * FROM tasks ORDER BY dateMillis ASC")
     fun getAllTasks(): Flow<List<TaskEntity>>
 
     @Query("SELECT * FROM tasks WHERE id = :id")
-    fun getTaskById(id: Int): Flow<TaskEntity>
+    fun getTaskById(id: Int): Flow<TaskEntity?>
+
+    @Query("SELECT * FROM tasks WHERE dateMillis >= :startOfDay AND dateMillis <= :endOfDay ORDER BY dateMillis ASC")
+    fun getTasksByDateRange(startOfDay: Long, endOfDay: Long): Flow<List<TaskEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(task: TaskEntity)
-
-    @Update
-    suspend fun update(task: TaskEntity)
+    suspend fun insertTask(task: TaskEntity): Long
 
     @Delete
-    suspend fun delete(task: TaskEntity)
+    suspend fun deleteTask(task: TaskEntity)
+
+    @Update
+    suspend fun updateTask(task: TaskEntity)
+
+    @Query("DELETE FROM tasks")
+    suspend fun deleteAllTasks()
 }

@@ -1,44 +1,44 @@
 package com.example.academicreminderapp.ui.theme.screens.agregarRecordatorio
 
+import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import androidx.lifecycle.viewModelScope
+import com.example.academicreminderapp.data.local.TaskEntity
+import com.example.academicreminderapp.data.repository.MainRepository
+import com.example.academicreminderapp.util.TaskScheduler
+import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.*
 
-// Definimos un estado simple para la tarea
-data class TaskUiState(
-    val title: String = "",
-    val description: String = "",
-    val dueDate: String = "",
-    val priority: String = "Media"
-)
+class AgregarViewModel(
+    private val repository: MainRepository,
+    private val scheduler: TaskScheduler
+) : ViewModel() {
+    var title by mutableStateOf("")
+    var description by mutableStateOf("")
+    var dueDate by mutableStateOf("")
+    var priority by mutableStateOf("Media")
 
-class AgregarViewModel : ViewModel() {
+    fun isFormValid() = title.isNotBlank() && dueDate.isNotBlank()
 
-    private val _uiState = MutableStateFlow(TaskUiState())
-    val uiState: StateFlow<TaskUiState> = _uiState.asStateFlow()
+    fun saveTask(onSuccess: () -> Unit) {
+        val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+        val date = sdf.parse(dueDate)
+        val millis = date?.time ?: System.currentTimeMillis()
 
-    // Funciones para actualizar el estado desde la UI
-    fun updateTitle(newTitle: String) {
-        _uiState.update { it.copy(title = newTitle) }
-    }
+        val task = TaskEntity(
+            title = title,
+            desc = description,
+            dateMillis = millis,
+            priority = priority,
+            status = "Pendiente"
+        )
 
-    fun updateDescription(newDescription: String) {
-        _uiState.update { it.copy(description = newDescription) }
-    }
-
-    fun updateDueDate(newDate: String) {
-        _uiState.update { it.copy(dueDate = newDate) }
-    }
-
-    fun updatePriority(newPriority: String) {
-        _uiState.update { it.copy(priority = newPriority) }
-    }
-
-    fun saveTask() {
-        val currentState = _uiState.value
-        // Aquí llamarías a tu Repositorio o Base de Datos
-        println("Guardando tarea: ${currentState.title}, ${currentState.dueDate}")
+        viewModelScope.launch {
+            val id = repository.insertTask(task)
+            val savedTask = task.copy(id = id.toInt())
+            scheduler.scheduleTaskReminder(savedTask)
+            onSuccess()
+        }
     }
 }

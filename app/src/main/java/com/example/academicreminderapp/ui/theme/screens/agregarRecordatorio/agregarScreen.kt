@@ -1,5 +1,6 @@
 package com.example.academicreminderapp.ui.theme.screens.agregarRecordatorio
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -23,156 +24,146 @@ import java.util.*
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddTaskScreen(
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    viewModel: AgregarViewModel
 ) {
-    // 1. Estados para los campos
-    var title by remember { mutableStateOf("") }
-    var description by remember { mutableStateOf("") }
-    var dueDate by remember { mutableStateOf("") }
-    var priority by remember { mutableStateOf("Media") }
-
-    // 2. Estados para el DatePicker
     val datePickerState = rememberDatePickerState()
     var showDatePicker by remember { mutableStateOf(false) }
 
-    // Diálogo del Selector de Fecha
     if (showDatePicker) {
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
             confirmButton = {
                 TextButton(onClick = {
                     datePickerState.selectedDateMillis?.let { millis ->
-                        val formatter = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
-                        formatter.timeZone = TimeZone.getTimeZone("UTC")
-                        dueDate = formatter.format(Date(millis))
+                        val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+                        sdf.timeZone = TimeZone.getTimeZone("UTC")
+                        viewModel.dueDate = sdf.format(Date(millis))
                     }
                     showDatePicker = false
                 }) { Text("Aceptar") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) { Text("Cancelar") }
             }
-        ) {
-            DatePicker(state = datePickerState)
-        }
+        ) { DatePicker(state = datePickerState) }
     }
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Nueva Tarea", color = Color.White) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Atrás",
-                            tint = Color.White
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF3F51B5))
-            )
-        },
-        containerColor = Color(0xFFF5F5F5) // Fondo gris claro como en la imagen
+        containerColor = Color(0xFFF8F9FA)
     ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(16.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .verticalScroll(rememberScrollState())
         ) {
-            // Título
-            TaskInputCard(label = "Título *") {
-                OutlinedTextField(
-                    value = title,
-                    onValueChange = { title = it },
-                    placeholder = { Text("Ej: Examen de Matemáticas") },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        Color(0xFF3F51B5),
+                        shape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
+                    )
+                    .padding(horizontal = 16.dp, vertical = 32.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Atrás", tint = Color.White)
+                    }
+                    Text(
+                        "Nueva Tarea",
+                        color = Color.White,
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(start = 8.dp)
+                    )
+                }
+                Text(
+                    "Completa los campos para organizar tu día",
+                    color = Color.White.copy(alpha = 0.8f),
+                    fontSize = 14.sp,
+                    modifier = Modifier.padding(start = 56.dp)
                 )
             }
 
-            // Descripción
-            TaskInputCard(label = "Descripción") {
-                OutlinedTextField(
-                    value = description,
-                    onValueChange = { description = it },
-                    placeholder = { Text("Describe los detalles de tu tarea...") },
-                    modifier = Modifier.fillMaxWidth().height(120.dp),
-                    shape = RoundedCornerShape(12.dp)
-                )
-            }
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                FormCard(label = "Título de la tarea *") {
+                    OutlinedTextField(
+                        value = viewModel.title,
+                        onValueChange = { viewModel.title = it },
+                        placeholder = { Text("Ej: Examen de Física") },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp)
+                    )
+                }
 
-            // Fecha (Al hacer clic abre el DatePicker)
-            TaskInputCard(label = "Fecha de entrega *") {
-                OutlinedTextField(
-                    value = dueDate,
-                    onValueChange = { },
-                    readOnly = true,
-                    placeholder = { Text("Selecciona una fecha") },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { showDatePicker = true },
-                    enabled = false, // Hacemos que el clic lo detecte el modifier
-                    colors = OutlinedTextFieldDefaults.colors(
-                        disabledTextColor = Color.Black,
-                        disabledBorderColor = Color.Gray,
-                        disabledTrailingIconColor = Color.Gray,
-                        disabledPlaceholderColor = Color.Gray
-                    ),
-                    trailingIcon = {
-                        IconButton(onClick = { showDatePicker = true }) {
-                            Icon(Icons.Default.DateRange, contentDescription = null)
-                        }
-                    },
-                    shape = RoundedCornerShape(12.dp)
-                )
-            }
+                FormCard(label = "Descripción") {
+                    OutlinedTextField(
+                        value = viewModel.description,
+                        onValueChange = { viewModel.description = it },
+                        placeholder = { Text("Detalles adicionales...") },
+                        modifier = Modifier.fillMaxWidth().height(100.dp),
+                        shape = RoundedCornerShape(12.dp)
+                    )
+                }
 
-            // Prioridad
-            TaskInputCard(label = "Prioridad") {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    val priorities = listOf("Baja", "Media", "Alta")
-                    priorities.forEach { level ->
-                        PriorityButton(
-                            label = level,
-                            isSelected = priority == level,
-                            modifier = Modifier.weight(1f), // Corregido a 1f
-                            onClick = { priority = level }
+                FormCard(label = "Fecha de entrega *") {
+                    Box(modifier = Modifier.fillMaxWidth().clickable { showDatePicker = true }) {
+                        OutlinedTextField(
+                            value = viewModel.dueDate,
+                            onValueChange = {},
+                            readOnly = true,
+                            placeholder = { Text("Seleccionar fecha") },
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = false,
+                            trailingIcon = { Icon(Icons.Default.DateRange, null) },
+                            shape = RoundedCornerShape(12.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                disabledTextColor = Color.Black,
+                                disabledBorderColor = Color.Gray,
+                                disabledPlaceholderColor = Color.Gray,
+                                disabledTrailingIconColor = Color.Gray
+                            )
                         )
                     }
                 }
-            }
 
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Botón Guardar
-            Button(
-                onClick = {
-                    if(title.isNotBlank() && dueDate.isNotBlank()) {
-                        // Lógica para guardar la tarea
+                FormCard(label = "Nivel de Prioridad") {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("Baja", "Media", "Alta").forEach { level ->
+                            PriorityChip(
+                                label = level,
+                                isSelected = viewModel.priority == level,
+                                modifier = Modifier.weight(1f),
+                                onClick = { viewModel.priority = level }
+                            )
+                        }
                     }
-                },
-                modifier = Modifier.fillMaxWidth().height(56.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3F51B5)),
-                enabled = title.isNotBlank() && dueDate.isNotBlank()
-            ) {
-                Icon(Icons.Default.Done, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text("Guardar Tarea", fontSize = 16.sp)
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Button(
+                    onClick = { 
+                        viewModel.saveTask { onBack() }
+                    },
+                    enabled = viewModel.isFormValid(),
+                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3F51B5))
+                ) {
+                    Icon(Icons.Default.Done, null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Guardar Tarea", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                }
             }
         }
     }
 }
 
 @Composable
-fun TaskInputCard(label: String, content: @Composable () -> Unit) {
+fun FormCard(label: String, content: @Composable () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -180,32 +171,29 @@ fun TaskInputCard(label: String, content: @Composable () -> Unit) {
         shape = RoundedCornerShape(12.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = label,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(bottom = 8.dp),
-                color = Color.DarkGray
-            )
+            Text(label, fontWeight = FontWeight.Bold, color = Color.Gray, fontSize = 12.sp)
+            Spacer(Modifier.height(8.dp))
             content()
         }
     }
 }
 
 @Composable
-fun PriorityButton(label: String, isSelected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val backgroundColor = if (isSelected) Color(0xFFFFF9C4) else Color(0xFFF5F5F5)
-    val borderColor = if (isSelected) Color(0xFFFFD54F) else Color.Transparent
+fun PriorityChip(label: String, isSelected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val color = when (label) {
+        "Alta" -> Color(0xFFC62828)
+        "Media" -> Color(0xFFF9A825)
+        else -> Color(0xFF2E7D32)
+    }
 
     Surface(
-        modifier = modifier
-            .height(48.dp)
-            .clickable { onClick() },
+        modifier = modifier.height(40.dp).clickable { onClick() },
         shape = RoundedCornerShape(8.dp),
-        color = backgroundColor,
-        border = if (isSelected) androidx.compose.foundation.BorderStroke(2.dp, borderColor) else null
+        color = if (isSelected) color.copy(alpha = 0.1f) else Color(0xFFF1F3F4),
+        border = if (isSelected) androidx.compose.foundation.BorderStroke(2.dp, color) else null
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Text(text = label, color = if (isSelected) Color(0xFF856404) else Color.Black)
+            Text(label, color = if (isSelected) color else Color.Gray, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         }
     }
 }

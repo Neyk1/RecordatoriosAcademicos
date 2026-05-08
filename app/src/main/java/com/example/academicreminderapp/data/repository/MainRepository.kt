@@ -11,12 +11,18 @@ class MainRepository(private val taskDao: TaskDao) {
     fun getTaskStream(id: Int): Flow<TaskEntity?> =
         taskDao.getTaskById(id)
 
-    suspend fun insertTask(task: TaskEntity) =
-        taskDao.insert(task)
+    fun getTasksByDateRange(startOfDay: Long, endOfDay: Long): Flow<List<TaskEntity>> =
+        taskDao.getTasksByDateRange(startOfDay, endOfDay)
+
+    suspend fun insertTask(task: TaskEntity): Long =
+        taskDao.insertTask(task)
 
     suspend fun deleteTask(task: TaskEntity) =
-        taskDao.delete(task)
+        taskDao.deleteTask(task)
 
     suspend fun updateTask(task: TaskEntity) =
-        taskDao.update(task)
+        taskDao.updateTask(task)
+
+    suspend fun deleteAllTasks() =
+        taskDao.deleteAllTasks()
 }

@@ -3,7 +3,7 @@ package com.example.academicreminderapp.data.local
 import android.content.Context
 import androidx.room.*
 
-@Database(entities = [TaskEntity::class], version = 1, exportSchema = false)
+@Database(entities = [TaskEntity::class], version = 2, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun taskDao(): TaskDao
