@@ -123,6 +123,8 @@ fun CalendarScreen(
                         tint = Color(0xFF3F51B5)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
+                    @Suppress("UNUSED_VARIABLE")
+                    val dummy = "" // Solo para mantener estructura si fuera necesario
                     Text(
                         text = "Tareas del día",
                         fontWeight = FontWeight.Bold,
@@ -155,6 +157,8 @@ fun CalendarScreen(
                             }
                             
                             val sdf = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
+                            // Forzamos el formato a UTC para que coincida con la fecha guardada
+                            sdf.timeZone = TimeZone.getTimeZone("UTC")
                             val dateStr = sdf.format(Date(task.dateMillis))
 
                             TaskItem(
@@ -165,7 +169,7 @@ fun CalendarScreen(
                                 status = task.status,
                                 bgColor = bgColor,
                                 textColor = textColor,
-                                onClick = { /* Podrías navegar al detalle aquí también */ }
+                                onClick = { /* Navegar al detalle si es necesario */ }
                             )
                         }
                     }

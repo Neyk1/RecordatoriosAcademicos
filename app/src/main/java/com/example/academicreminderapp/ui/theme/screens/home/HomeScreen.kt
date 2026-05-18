@@ -127,6 +127,8 @@ fun HomeScreen(
                     }
                     
                     val sdf = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
+                    // Forzamos el formato a UTC para evitar desfases de un día
+                    sdf.timeZone = TimeZone.getTimeZone("UTC")
                     val dateStr = sdf.format(Date(task.dateMillis))
 
                     TaskItem(

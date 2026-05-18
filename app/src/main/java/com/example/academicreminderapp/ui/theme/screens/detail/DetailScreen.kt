@@ -148,7 +148,11 @@ fun DetailScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.DateRange, null, tint = Color.Gray, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(8.dp))
+                            
                             val sdf = SimpleDateFormat("EEEE, dd 'de' MMMM 'de' yyyy", Locale.getDefault())
+                            // Forzamos el uso de UTC para mostrar la fecha correcta
+                            sdf.timeZone = TimeZone.getTimeZone("UTC")
+                            
                             Text(
                                 text = sdf.format(Date(task.dateMillis)),
                                 color = Color.Gray,

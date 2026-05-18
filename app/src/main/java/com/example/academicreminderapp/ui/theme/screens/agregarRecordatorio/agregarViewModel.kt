@@ -23,6 +23,8 @@ class AgregarViewModel(
 
     fun saveTask(onSuccess: () -> Unit) {
         val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+        // Forzamos el parseo en UTC para evitar desfases locales
+        sdf.timeZone = TimeZone.getTimeZone("UTC")
         val date = sdf.parse(dueDate)
         val millis = date?.time ?: System.currentTimeMillis()
 

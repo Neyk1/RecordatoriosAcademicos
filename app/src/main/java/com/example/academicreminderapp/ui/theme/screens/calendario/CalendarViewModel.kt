@@ -6,6 +6,7 @@ import com.example.academicreminderapp.data.local.TaskEntity
 import com.example.academicreminderapp.data.repository.MainRepository
 import kotlinx.coroutines.flow.*
 import java.util.Calendar
+import java.util.TimeZone
 
 class CalendarViewModel(private val repository: MainRepository) : ViewModel() {
 
@@ -14,7 +15,8 @@ class CalendarViewModel(private val repository: MainRepository) : ViewModel() {
 
     val tasksByDate: StateFlow<List<TaskEntity>> = _selectedDate
         .flatMapLatest { dateMillis ->
-            val calendar = Calendar.getInstance()
+            // Usamos UTC para calcular el inicio y fin del día
+            val calendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
             calendar.timeInMillis = dateMillis
             calendar.set(Calendar.HOUR_OF_DAY, 0)
             calendar.set(Calendar.MINUTE, 0)
